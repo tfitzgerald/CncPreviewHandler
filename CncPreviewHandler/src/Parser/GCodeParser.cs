@@ -10,30 +10,22 @@ namespace CncPreviewHandler.Parser
         private static readonly Regex TokenRe =
             new Regex(@"([A-Za-z])\s*(-?[\d]*\.?[\d]+)", RegexOptions.Compiled);
 
-        private const int    MaxSegs   = 40000;
-        private const double MinMoveMm = 0.1;
-        private const double LayerStepMm = 0.05;   // min Z increase to count as new layer
+        private const int    MaxSegs     = 250000;
+        private const double MinMoveMm   = 0.1;
+        private const double LayerStepMm = 0.05;
 
         public List<ToolpathSegment> Parse(string filePath)
         {
-            var segs  = new List<ToolpathSegment>(MaxSegs);
+            var segs  = new List<ToolpathSegment>(16384);
             var state = new MachineState();
             var enc   = System.Text.Encoding.GetEncoding(1252,
                 new System.Text.EncoderExceptionFallback(),
                 new System.Text.DecoderReplacementFallback("?"));
 
-            long total = 0;
-            try { using (var sr = new StreamReader(filePath, enc))
-                      while (sr.ReadLine() != null) total++; }
-            catch { total = 100000; }
-
-            int stride = total > 300000 ? 4 : total > 150000 ? 2 : 1;
-            int idx    = 0;
-
+            // Process EVERY line so motion mode (G0/G1/G2/G3) is always correct.
             foreach (var raw in File.ReadLines(filePath, enc))
             {
                 if (segs.Count >= MaxSegs) break;
-                idx++;
                 try
                 {
                     var line = Strip(raw).Trim();
@@ -41,8 +33,6 @@ namespace CncPreviewHandler.Parser
                     if (line[0]=='%' || line=="M30" || line=="M2") continue;
                     if (line.StartsWith("EXCLUDE_") || line.StartsWith("SET_") ||
                         line.StartsWith("TUNING_")  || line.StartsWith("PRINT_")) continue;
-                    bool hasMotion = line.IndexOfAny(new[]{'G','X','Y','Z','F','g','x','y','z','f'}) >= 0;
-                    if (hasMotion && stride>1 && (idx%stride)!=0) continue;
                     ProcessLine(line, state, segs);
                 }
                 catch { }
@@ -81,11 +71,10 @@ namespace CncPreviewHandler.Parser
             double? y =t.ContainsKey('Y')?(double?)t['Y']:null;
             double? z =t.ContainsKey('Z')?(double?)t['Z']:null;
             double? ii=t.ContainsKey('I')?(double?)t['I']:null;
-            double? jj=t.ContainsKey('J')?(double?)t['J'] : null;
+            double? jj=t.ContainsKey('J')?(double?)t['J']:null;
             double? kk=t.ContainsKey('K')?(double?)t['K']:null;
             double? r =t.ContainsKey('R')?(double?)t['R']:null;
 
-            // Track feedrate (F word)
             if (t.ContainsKey('F')) st.Feedrate = t['F'];
 
             if (t.ContainsKey('G'))
@@ -137,10 +126,6 @@ namespace CncPreviewHandler.Parser
             st.Position = xy;
         }
 
-        // Assigns LayerIndex to each segment: increments whenever max-Z rises by
-        // LayerStepMm or more above the current high-water mark. For 3D printer
-        // files this gives true layer counts; for CNC files (Z bobs up/down) it
-        // returns 1 because Z never persistently rises.
         private static void AssignLayers(List<ToolpathSegment> segs)
         {
             if (segs.Count == 0) return;
@@ -150,11 +135,7 @@ namespace CncPreviewHandler.Parser
             {
                 var s = segs[i];
                 double z = Math.Max(s.From.Z, s.To.Z);
-                if (z > topZ + LayerStepMm)
-                {
-                    layer++;
-                    topZ = z;
-                }
+                if (z > topZ + LayerStepMm) { layer++; topZ = z; }
                 s.LayerIndex = layer;
             }
         }
