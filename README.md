@@ -23,6 +23,7 @@ A Windows Explorer preview pane extension that renders **interactive 3D toolpath
 |-----------|-------------|
 | `.nc`     | Generic CNC / Fanuc / Haas |
 | `.gcode`  | 3D printer gcode (GRBL, Marlin, Klipper) |
+| `.bgcode` | Prusa binary G-code (PrusaSlicer 2.7+; Heatshrink/Deflate + MeatPack decoded in-process) |
 | `.gc` `.g`| Short gcode variants |
 | `.tap`    | Fanuc / Haas tape format |
 | `.cnc`    | Generic CNC variant |
@@ -57,7 +58,7 @@ If the preview pane isn't visible in Explorer:
 
 ### Verify installation
 
-Navigate to a folder containing a `.nc` or `.gcode` file, click the file, and the 3D toolpath should appear in the preview pane within a second or two.
+Navigate to a folder containing a `.nc`, `.gcode` or `.bgcode` file, click the file, and the 3D toolpath should appear in the preview pane within a second or two.
 
 ---
 
@@ -65,10 +66,17 @@ Navigate to a folder containing a `.nc` or `.gcode` file, click the file, and th
 
 | Action | Control |
 |--------|---------|
-| **Orbit** (rotate view) | Left mouse button + drag |
-| **Pan** (move view) | Right mouse button + drag |
-| **Zoom** | Mouse scroll wheel |
-| **Reset view** | Double-click |
+| **Orbit** | Left mouse drag, or arrow keys |
+| **Pan** | Right / middle mouse drag, Shift + drag, or Shift + arrows |
+| **Zoom** | Mouse wheel (zooms toward the cursor), or `+` / `-` |
+| **Reset view** | Double-click, or `6` |
+| **Preset views** | `1` top, `2` front, `3` right, `4` left, `5` isometric |
+| **Fit** | `F` fit view, `B` toggle fitting cuts only / everything |
+| **Colour mode** | `C` cycles move type (height-shaded) / layer / feed rate |
+| **Layers** | `PageUp` / `PageDown` step one layer (Ctrl = 10), `End` shows all |
+| **Overlays** | `R` rapids/travel, `G` bounding box, `X` axes, `H` help |
+
+The status area shows live X/Y/Z under the cursor, the move count, total and cutting path length, and an estimated run time.
 
 ---
 

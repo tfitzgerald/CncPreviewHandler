@@ -11,7 +11,7 @@ namespace CncPreviewHandler.Shell
     [ComVisible(true)]
     [Guid("B1C2D3E4-F5A6-7890-BCDE-F01234567891")]
     [COMServerAssociation(AssociationType.ClassOfExtension,
-        ".nc", ".gcode", ".gc", ".g", ".tap", ".cnc")]
+        ".nc", ".gcode", ".bgcode", ".gc", ".g", ".tap", ".cnc")]
     [DisplayName("CNC Toolpath Preview Handler")]
     [PreviewHandler]
     public class CncPreviewHandlerServer : SharpPreviewHandler

@@ -32,7 +32,11 @@ namespace CncPreviewHandler.Parser
             double sw = ea - sa;
             if ( clockwise && sw > 0) sw -= 2*Math.PI;
             if (!clockwise && sw < 0) sw += 2*Math.PI;
-            int steps = Math.Max(1,(int)(Math.Abs(sw)/(2*Math.PI)*Steps));
+            // Start point == end point means a FULL circle (G2/G3 with I/J and no end move).
+            if (Math.Abs(sw) < 1e-9) sw = clockwise ? -2*Math.PI : 2*Math.PI;
+            // Bigger arcs get more facets so large circles do not look like polygons.
+            int perCircle = (int)Math.Max(Steps, Math.Min(180.0, radius * 4.0));
+            int steps = Math.Max(1,(int)Math.Ceiling(Math.Abs(sw)/(2*Math.PI)*perCircle));
             double dA = sw/steps, dZ = (to.Z-from.Z)/steps;
             var pts = new Vec3[steps+1];
             pts[0] = from;
@@ -76,6 +80,7 @@ namespace CncPreviewHandler.Parser
             double mx=(from.X+to.X)/2, my=(from.Y+to.Y)/2;
             double dx=to.X-from.X, dy=to.Y-from.Y;
             double chord=Math.Sqrt(dx*dx+dy*dy);
+            if (chord < 1e-9) return Tuple.Create(new Vec3(from.X, from.Y, from.Z), Math.Abs(r)); // avoid NaN
             double h=Math.Sqrt(Math.Max(0,r*r-(chord/2)*(chord/2)));
             double px=-dy/chord, py=dx/chord;
             double sign=(cw^(r<0))?-1:1;

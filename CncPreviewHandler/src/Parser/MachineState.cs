@@ -12,6 +12,11 @@
         public Units    Units      { get; set; } = Units.Metric;
         public double   Feedrate   { get; set; } = 0;   // mm/min, current F value
 
+        // 3D-printer (FDM) tracking: lets G1 moves without extrusion be drawn as travel moves.
+        public bool     ExtrusionAbsolute { get; set; } = true;   // M82 (absolute E) / M83 (relative E)
+        public double   LastE             { get; set; } = 0;
+        public bool     SawExtrusion      { get; set; } = false;  // true once any extruding move was seen
+
         public Vec3 ResolveTarget(double? x, double? y, double? z)
         {
             double s = Units == Units.Inch ? 25.4 : 1.0;

@@ -11,7 +11,7 @@ Write-Host "Registering CNC Preview Handler..." -ForegroundColor Cyan
 $clsid   = "{B1C2D3E4-F5A6-7890-BCDE-F01234567891}"
 $preview = "{8895b1c6-b41f-4c1c-a562-0d564250836f}"
 
-foreach ($ext in @(".nc",".gcode",".gc",".g",".tap",".cnc","GCodeFile")) {
+foreach ($ext in @(".nc",".gcode",".bgcode",".gc",".g",".tap",".cnc","GCodeFile")) {
     $base = if ($ext.StartsWith(".")) { "HKCR\$ext" } else { "HKCR\$ext" }
     $key  = "Registry::HKEY_CLASSES_ROOT\$ext\shellex\$preview"
     New-Item  -Path $key -Force | Out-Null
@@ -28,4 +28,4 @@ Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
 Remove-Item "$env:LocalAppData\Microsoft\Windows\Explorer\thumbcache_*.db" `
     -Force -ErrorAction SilentlyContinue
 Start-Process explorer
-Write-Host "Done. Preview pane now handles .nc and .gcode files." -ForegroundColor Green
+Write-Host "Done. Preview pane now handles .nc, .gcode and .bgcode files." -ForegroundColor Green
