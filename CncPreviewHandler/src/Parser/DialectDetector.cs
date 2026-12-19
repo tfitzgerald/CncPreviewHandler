@@ -19,6 +19,9 @@ namespace CncPreviewHandler.Parser
         {
             try
             {
+                if (BGCodeReader.IsBGCode(filePath))
+                    return BGCodeReader.Describe(filePath);
+
                 using (var sr = new StreamReader(filePath, Enc))
                 {
                     for (int i = 0; i < 200 && !sr.EndOfStream; i++)

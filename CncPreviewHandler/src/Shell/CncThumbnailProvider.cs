@@ -18,7 +18,7 @@ namespace CncPreviewHandler.Shell
     [ComVisible(true)]
     [Guid("C2D3E4F5-A6B7-8901-CDEF-012345678902")]
     [COMServerAssociation(AssociationType.ClassOfExtension,
-        ".nc", ".gcode", ".gc", ".g", ".tap", ".cnc")]
+        ".nc", ".gcode", ".bgcode", ".gc", ".g", ".tap", ".cnc")]
     [DisplayName("CNC Toolpath Thumbnail Provider")]
     public class CncThumbnailProvider : SharpThumbnailHandler, IInitializeWithFile
     {
@@ -49,7 +49,7 @@ namespace CncPreviewHandler.Shell
                 }
                 catch { }
 
-                var segs = new GCodeParser().Parse(_filePath);
+                var segs = new GCodeParser().Parse(_filePath, 250000);
                 if (segs == null || segs.Count == 0) return Fallback(sz);
 
                 return Render(segs, sz);
